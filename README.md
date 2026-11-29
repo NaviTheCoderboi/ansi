@@ -4,15 +4,83 @@ A small header-only C++23 library for working with ANSI escape sequences. It wri
 
 Everything lives in `include/ansi`. Drop that folder on your include path and you're done. No compiled library, no dependencies.
 
-## Build the tests
+## Installation
+
+The library is header-only, so there is nothing to compile or link. You need a C++23 compiler and the `include/ansi` directory on your include path.
+
+### CMake projects
+
+Use `FetchContent` to fetch the library directly from GitHub:
+
+```cmake
+include(FetchContent)
+
+FetchContent_Declare(
+    ansi
+    GIT_REPOSITORY https://github.com/NaviTheCoderboi/ansi.git
+    GIT_TAG main
+)
+FetchContent_MakeAvailable(ansi)
+
+target_link_libraries(my_app PRIVATE ansi::ansi)
+```
+
+Or vendor a copy of the repository and use `add_subdirectory`:
+
+```cmake
+add_subdirectory(path/to/ansi)
+
+target_link_libraries(my_app PRIVATE ansi::ansi)
+```
+
+Linking `ansi::ansi` adds the include directory and the C++23 requirement automatically.
+
+To install the headers system-wide (or into a local prefix) and use the package from another CMake project:
 
 ```sh
 cmake -S . -B build
 cmake --build build
+cmake --install build --prefix /usr/local
+```
+
+Use `--prefix "$HOME/.local"` if you do not want to install system-wide. Then in your project:
+
+```cmake
+find_package(ansi 0.1 CONFIG REQUIRED)
+
+target_link_libraries(my_app PRIVATE ansi::ansi)
+```
+
+For a non-standard install prefix, point CMake at it when configuring your project:
+
+```sh
+cmake -S . -B build -DCMAKE_PREFIX_PATH="$HOME/.local"
+```
+
+### Non-CMake projects
+
+Copy `include/ansi` into your project, or install the headers with the command above, and add the include directory to your compiler flags. For example:
+
+```sh
+# space after -I is optional
+c++ -std=c++23 -I/path/to/ansi/include main.cpp -o app
+```
+
+If you installed to `/usr/local`, use `-I/usr/local/include`; for a local prefix, use `-I"$HOME/.local/include"`. There is no library to link.
+
+The `data/` directory is only used by the tests and by the script that regenerates the Unicode tables. It is not needed at runtime.
+
+## Building and testing
+
+By default only the demo target is built. Tests are optional and enabled with `ANSI_BUILD_TESTS`:
+
+```sh
+cmake -S . -B build -DANSI_BUILD_TESTS=ON
+cmake --build build
 ctest --test-dir build
 ```
 
-You need a C++23 compiler. Catch2 is only needed for the tests. The demo target `ansi_demo` builds from `src/main.cpp` and currently does nothing.
+Catch2 is only required when `ANSI_BUILD_TESTS=ON`. The demo target `ansi_demo` builds from `src/main.cpp` and currently does nothing.
 
 ## Quick start
 
