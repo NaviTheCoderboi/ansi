@@ -14,12 +14,12 @@ target_include_directories(ansi INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
-target_compile_options(ansi INTERFACE
-    "$<BUILD_INTERFACE:-Wall;-Wextra;-Wpedantic>"
-)
 
 add_executable(ansi_demo src/main.cpp)
 target_link_libraries(ansi_demo PRIVATE ansi)
+target_compile_options(ansi_demo PRIVATE
+    "$<BUILD_INTERFACE:-Wall;-Wextra;-Wpedantic>"
+)
 
 if(ANSI_BUILD_TESTS)
     enable_testing()
@@ -27,13 +27,13 @@ if(ANSI_BUILD_TESTS)
     find_package(Catch2 REQUIRED)
     file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS
          ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp)
-    add_executable(tests ${TEST_SOURCES})
-    target_link_libraries(tests PRIVATE ansi Catch2::Catch2WithMain)
-    target_compile_definitions(tests PRIVATE
+    add_executable(ansi_tests ${TEST_SOURCES})
+    target_link_libraries(ansi_tests PRIVATE ansi Catch2::Catch2WithMain)
+    target_compile_definitions(ansi_tests PRIVATE
         ANSI_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 
     include(Catch)
-    catch_discover_tests(tests)
+    catch_discover_tests(ansi_tests)
 endif()
 
 install(TARGETS ansi EXPORT ansiTargets)
