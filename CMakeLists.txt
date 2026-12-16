@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(ansi VERSION 0.1.0 LANGUAGES CXX)
+project(ansi VERSION 0.1.1 LANGUAGES CXX)
 
 option(ANSI_BUILD_TESTS "Build the ansi test suite" OFF)
 

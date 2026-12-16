@@ -12,6 +12,8 @@ namespace ansi {
 
 struct WidthOptions {
     bool ambiguous_wide = false;
+    // for fking old terminals
+    bool grapheme_clustering = true;
 };
 
 constexpr int cp_width(char32_t cp, WidthOptions options = {}) noexcept {
@@ -36,6 +38,22 @@ constexpr int cp_width(char32_t cp, WidthOptions options = {}) noexcept {
 inline int grapheme_width(std::string_view cluster,
                           WidthOptions options = {}) noexcept {
     if (cluster.empty()) return 0;
+
+    if (!options.grapheme_clustering) {
+        int total = 0;
+        std::size_t offset = 0;
+
+        while (offset < cluster.size()) {
+            const auto next = decode(cluster.substr(offset));
+
+            if (next.len == 0) break;
+
+            total += cp_width(next.cp, options);
+            offset += next.len;
+        }
+
+        return total;
+    }
 
     char32_t base = 0;
     std::size_t offset = 0;

@@ -304,6 +304,8 @@ If the text is already plain, use `ansi::string_width(text)`. For a single code 
 
 Wide characters count as 2. Combining marks, zero-width joiners, and control characters count as 0. Pass `WidthOptions{.ambiguous_wide = true}` if you want East Asian ambiguous characters to count as 2.
 
+By default, `grapheme_width` and `string_width` measure whole grapheme clusters. Set `WidthOptions{.grapheme_clustering = false}` to sum the widths of individual code points instead; this is useful for older terminals that do not handle grapheme clustering correctly.
+
 ### truncate
 
 ```cpp
