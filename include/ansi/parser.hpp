@@ -97,6 +97,17 @@ class Parser {
         return state_ != State::Ground || u8_len_ != 0;
     }
 
+    // True while the parser is buffering a partial sequence or UTF-8
+    // codepoint. Callers that need an escape timeout can use this instead of
+    // tracking raw bytes themselves.
+    [[nodiscard]] bool mid_sequence() const noexcept { return pending(); }
+
+    // True when the only buffered input is an ESC that may still become an
+    // Alt+key, a CSI, an SS3 sequence or a string introducer.
+    [[nodiscard]] bool mid_escape() const noexcept {
+        return state_ == State::Escape;
+    }
+
     void reset() noexcept {
         state_ = State::Ground;
         clear_sequence();

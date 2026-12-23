@@ -218,6 +218,14 @@ class InputDecoder {
 
     [[nodiscard]] bool pending() const noexcept { return parser_.pending(); }
 
+    [[nodiscard]] bool mid_sequence() const noexcept {
+        return parser_.mid_sequence();
+    }
+
+    [[nodiscard]] bool mid_escape() const noexcept {
+        return parser_.mid_escape();
+    }
+
    private:
     struct Handler {
         InputDecoder* self = nullptr;
