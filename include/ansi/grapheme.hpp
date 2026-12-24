@@ -138,6 +138,25 @@ inline std::size_t next_grapheme(std::string_view text) noexcept {
     return offset;
 }
 
+inline std::size_t prev_grapheme(std::string_view text) noexcept {
+    if (text.empty()) return 0;
+
+    std::size_t offset = 0;
+    std::size_t last = 0;
+
+    while (offset < text.size()) {
+        last = offset;
+
+        const std::size_t len = next_grapheme(text.substr(offset));
+
+        if (len == 0) break;
+
+        offset += len;
+    }
+
+    return text.size() - last;
+}
+
 class GraphemeIterator {
    public:
     using value_type = std::string_view;

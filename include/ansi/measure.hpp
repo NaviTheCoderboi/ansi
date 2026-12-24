@@ -32,6 +32,8 @@ inline int width(std::string_view text) {
     return string_width(handler.text);
 }
 
+inline int measure(std::string_view text) { return width(text); }
+
 }  // namespace ansi
 
 #endif  // ANSI_MEASURE_HPP
