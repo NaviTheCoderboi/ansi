@@ -6,17 +6,18 @@
 #include <variant>
 
 #include "ansi/event.hpp"
-#include "ansi/grapheme.hpp"
 #include "ansi/parser.hpp"
 #include "ansi/sgr.hpp"
 #include "ansi/sink.hpp"
+#include "ansi/text_model.hpp"
 #include "ansi/tracker.hpp"
-#include "ansi/width.hpp"
 
 namespace ansi {
 
+namespace detail {
+
 template <Sink S>
-void wrap(S& out, std::string_view text, int width) {
+void wrap_impl(S& out, std::string_view text, TextModel model, int width) {
     if (width < 1) width = 1;
 
     Tracker tracker;
@@ -38,19 +39,17 @@ void wrap(S& out, std::string_view text, int width) {
         std::size_t offset = 0;
 
         while (offset < run.size()) {
-            const std::size_t length = next_grapheme(run.substr(offset));
-            if (length == 0) break;
+            const Unit unit = next_unit(model, run.substr(offset));
+            if (unit.bytes == 0) break;
 
-            const auto cluster = run.substr(offset, length);
-            const int cluster_width = grapheme_width(cluster);
+            const auto cluster = run.substr(offset, unit.bytes);
 
-            if (cluster_width > 0 && column > 0 &&
-                column + cluster_width > width)
+            if (unit.width > 0 && column > 0 && column + unit.width > width)
                 line_break();
 
             out.write(cluster);
-            column += cluster_width;
-            offset += length;
+            column += unit.width;
+            offset += unit.bytes;
         }
 
         pending.clear();
@@ -86,6 +85,24 @@ void wrap(S& out, std::string_view text, int width) {
 
     if (tracker.style() != Style{}) sgr(out, {});
     if (tracker.link_open()) detail::write_hyperlink_close(out);
+}
+
+}  // namespace detail
+
+template <Sink S>
+void wrap(S& out, std::string_view text, TextModel model, int width) {
+    detail::wrap_impl(out, text, model, width);
+}
+
+template <Sink S>
+void wrap(S& out, TextModel model, std::string_view text, int width) {
+    detail::wrap_impl(out, text, model, width);
+}
+
+template <Sink S>
+void wrap(S& out, std::string_view text, int width,
+          TextModel model = TextModel::Grapheme) {
+    detail::wrap_impl(out, text, model, width);
 }
 
 }  // namespace ansi

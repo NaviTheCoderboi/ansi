@@ -7,17 +7,19 @@
 #include <variant>
 
 #include "ansi/event.hpp"
-#include "ansi/grapheme.hpp"
 #include "ansi/parser.hpp"
 #include "ansi/sgr.hpp"
 #include "ansi/sink.hpp"
+#include "ansi/text_model.hpp"
 #include "ansi/tracker.hpp"
-#include "ansi/width.hpp"
 
 namespace ansi {
 
+namespace detail {
+
 template <Sink S>
-void cut(S& out, std::string_view text, int start_col, int end_col) {
+void cut_impl(S& out, std::string_view text, TextModel model, int start_col,
+              int end_col) {
     start_col = std::max(start_col, 0);
 
     if (end_col <= start_col) return;
@@ -45,11 +47,11 @@ void cut(S& out, std::string_view text, int start_col, int end_col) {
                 break;
             }
 
-            const std::size_t length = next_grapheme(run.substr(offset));
-            if (length == 0) break;
+            const Unit unit = next_unit(model, run.substr(offset));
+            if (unit.bytes == 0) break;
 
-            const auto cluster = run.substr(offset, length);
-            const int cluster_width = grapheme_width(cluster);
+            const auto cluster = run.substr(offset, unit.bytes);
+            const int cluster_width = unit.width;
             const int cluster_start = column;
             const int cluster_end = cluster_start + cluster_width;
 
@@ -62,13 +64,13 @@ void cut(S& out, std::string_view text, int start_col, int end_col) {
                     out.write(cluster);
                 }
 
-                offset += length;
+                offset += unit.bytes;
                 continue;
             }
 
             if (cluster_end <= start_col) {
                 column = cluster_end;
-                offset += length;
+                offset += unit.bytes;
                 continue;
             }
 
@@ -90,7 +92,7 @@ void cut(S& out, std::string_view text, int start_col, int end_col) {
             }
 
             column = cluster_end;
-            offset += length;
+            offset += unit.bytes;
 
             if (column >= end_col) {
                 finished = true;
@@ -151,6 +153,26 @@ void cut(S& out, std::string_view text, int start_col, int end_col) {
         if (tracker.style() != Style{}) sgr(out, {});
         if (tracker.link_open()) detail::write_hyperlink_close(out);
     }
+}
+
+}  // namespace detail
+
+template <Sink S>
+void cut(S& out, std::string_view text, TextModel model, int start_col,
+         int end_col) {
+    detail::cut_impl(out, text, model, start_col, end_col);
+}
+
+template <Sink S>
+void cut(S& out, TextModel model, std::string_view text, int start_col,
+         int end_col) {
+    detail::cut_impl(out, text, model, start_col, end_col);
+}
+
+template <Sink S>
+void cut(S& out, std::string_view text, int start_col, int end_col,
+         TextModel model = TextModel::Grapheme) {
+    detail::cut_impl(out, text, model, start_col, end_col);
 }
 
 }  // namespace ansi

@@ -7,7 +7,7 @@
 
 #include "ansi/event.hpp"
 #include "ansi/parser.hpp"
-#include "ansi/width.hpp"
+#include "ansi/text_model.hpp"
 
 namespace ansi {
 
@@ -24,15 +24,26 @@ struct MeasureHandler {
 
 }  // namespace detail
 
-inline int width(std::string_view text) {
+inline int width(TextModel model, std::string_view text) {
     detail::MeasureHandler handler;
     Parser<detail::MeasureHandler&> parser{handler};
     parser.feed(text);
 
-    return string_width(handler.text);
+    return detail::text_width(model, handler.text);
 }
 
-inline int measure(std::string_view text) { return width(text); }
+inline int width(std::string_view text, TextModel model = TextModel::Grapheme) {
+    return width(model, text);
+}
+
+inline int measure(TextModel model, std::string_view text) {
+    return width(model, text);
+}
+
+inline int measure(std::string_view text,
+                   TextModel model = TextModel::Grapheme) {
+    return width(model, text);
+}
 
 }  // namespace ansi
 

@@ -5,6 +5,8 @@
 
 #include "base64.hpp"
 #include "color.hpp"
+#include "color_convert.hpp"
+#include "color_depth.hpp"
 #include "csi.hpp"
 #include "cursor.hpp"
 #include "cut.hpp"
@@ -20,6 +22,7 @@
 #include "sink.hpp"
 #include "strip.hpp"
 #include "style.hpp"
+#include "text_model.hpp"
 #include "tracker.hpp"
 #include "truncate.hpp"
 #include "wrap.hpp"

@@ -3,6 +3,7 @@
 #include "ansi/sgr.hpp"
 #include "ansi/sink.hpp"
 #include "ansi/style.hpp"
+#include "ansi/text_model.hpp"
 
 int main() {
     ansi::FdSink out(1);
@@ -24,7 +25,7 @@ int main() {
 
     // cut example
     ansi::StringSink buf2;
-    ansi::cut(buf2, buf.buf, 2, 5);
+    ansi::cut(buf2, buf.buf, 2, 5, ansi::TextModel::Grapheme);
 
     out.write(buf2.buf);
     out.write("\n");

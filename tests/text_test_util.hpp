@@ -1,6 +1,7 @@
 #ifndef ANSI_TESTS_TEXT_TEST_UTIL_HPP
 #define ANSI_TESTS_TEXT_TEST_UTIL_HPP
 
+#include <array>
 #include <cstdint>
 #include <initializer_list>
 #include <iterator>
@@ -11,10 +12,14 @@
 #include "ansi/parser.hpp"
 #include "ansi/sink.hpp"
 #include "ansi/style.hpp"
+#include "ansi/text_model.hpp"
 #include "ansi/tracker.hpp"
 #include "ansi/utf8.hpp"
 
 namespace text_test {
+
+inline constexpr std::array<ansi::TextModel, 2> models{
+    ansi::TextModel::Grapheme, ansi::TextModel::Codepoint};
 
 template <class Fn>
 std::string render(Fn&& fn) {
