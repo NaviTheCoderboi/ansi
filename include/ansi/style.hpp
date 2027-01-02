@@ -61,6 +61,28 @@ struct Style {
                                      const Style&) noexcept = default;
 };
 
+// Layers `top` over `base` for nested styled text (for example SGR inside an
+// already styled string). A field explicitly set in `top` wins, a field left
+// at its default falls back to `base`, and attributes are the union of both.
+// An inner style therefore cannot switch off an attribute (such as bold) set
+// by the outer style.
+inline constexpr Style layer(const Style& base, const Style& top) noexcept {
+    Style out = base;
+
+    out.attrs = base.attrs | top.attrs;
+
+    if (top.underline != UnderlineStyle::None) out.underline = top.underline;
+
+    if (top.fg.kind != Color::Kind::Default) out.fg = top.fg;
+
+    if (top.bg.kind != Color::Kind::Default) out.bg = top.bg;
+
+    if (top.underline_color.kind != Color::Kind::Default)
+        out.underline_color = top.underline_color;
+
+    return out;
+}
+
 }  // namespace ansi
 
 #endif
